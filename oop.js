@@ -1,7 +1,128 @@
-// ======== TESTING ========
+class Employee {
+  constructor(name, age, department) {
+    this.name = name;
+    this.age = age;
+    this.department = department; 
+  }
 
-// Step 1: Create RegularEmployee
-// name, age, department, salary, performanceScore
+  introduce() {
+    console.log(`Hi, I'm ${this.name} from the ${this.department} department.`);
+  }
+}
+
+class RegularEmployee extends Employee {
+  #salary;
+  #performanceScore;
+  static count = 0;
+
+  constructor(name, age, department, salary, performanceScore) {
+    super(name, age, department);
+    this.#salary = salary;
+    this.#performanceScore = performanceScore;
+    RegularEmployee.count++;
+  }
+
+  updatePerformance(score) {
+    if (score >= 0 && score <= 100) {
+      this.#performanceScore = score;
+    } else {
+      console.log("Performance score must be between 0 and 100");
+    }
+  }
+
+  increaseSalary(amount) {
+    if (amount > 0) {
+      this.#salary += amount;
+    } else {
+      console.log("Amount must be positive");
+    }
+  }
+
+  getSalary() {
+    return this.#salary;
+  }
+
+  getScore() {
+    return this.#performanceScore;
+  }
+
+  get details() {
+    return `Employee ${this.name}, Dept: ${this.department}, Salary: ${this.#salary}, Performance: ${this.#performanceScore}`;
+  }
+
+  static comparePerformance(e1, e2) {
+    const score1 = e1.getScore();
+    const score2 = e2.getScore();
+
+    if (score1 > score2) {
+      return `${e1.name} has better performance`;
+    } else if (score2 > score1) {
+      return `${e2.name} has better performance`;
+    } else {
+      return "Both employees have equal performance";
+    }
+  }
+}
+
+class Manager extends Employee {
+  constructor(name, age, department, teamSize) {
+    super(name, age, department);
+    this.teamSize = teamSize;
+  }
+
+  introduce() {
+    console.log(`Manager ${this.name} oversees a team of ${this.teamSize} people in ${this.department}.`);
+  }
+}
+
+class CompanySystem {
+  constructor() {
+    this.employees = [];
+  }
+
+  addEmployee(emp) {
+    if (emp instanceof Employee) {
+      this.employees.push(emp);
+    } else {
+      console.log("Only Employee instances can be added");
+    }
+  }
+
+  removeEmployee(name) {
+    const index = this.employees.findIndex(emp => emp.name === name);
+    if (index !== -1) {
+      this.employees.splice(index, 1);
+      return true;
+    }
+    return false;
+  }
+
+  getTopPerformers(minScore) {
+    return this.employees.filter(emp => {
+      return emp instanceof RegularEmployee && emp.getScore() >= minScore;
+    });
+  }
+
+  getHighestSalaryEmployee() {
+    const regularEmployees = this.employees.filter(emp => emp instanceof RegularEmployee);
+    
+    if (regularEmployees.length === 0) {
+      return null;
+    }
+
+    return regularEmployees.reduce((highest, current) => {
+      return current.getSalary() > highest.getSalary() ? current : highest;
+    });
+  }
+
+  listEmployees() {
+    this.employees.forEach(emp => {
+      console.log(emp.name);
+    });
+  }
+}
+
+
 const e1 = new RegularEmployee("Alice", 28, "IT", 60000, 85);
 const e2 = new RegularEmployee("Bob", 32, "Finance", 55000, 78);
 const e3 = new RegularEmployee("Charlie", 25, "HR", 48000, 92);
